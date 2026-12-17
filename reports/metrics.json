@@ -1,0 +1,260 @@
+{
+  "dataset": "FD001",
+  "test_engines": 100,
+  "rul_cap": 125,
+  "xgboost": {
+    "rmse": 16.69,
+    "mae": 11.94,
+    "nasa_score": 510.5
+  },
+  "lstm": {
+    "rmse": 13.02,
+    "mae": 9.83,
+    "nasa_score": 294.7
+  },
+  "ensemble": {
+    "rmse": 13.4,
+    "mae": 9.94,
+    "nasa_score": 274.0
+  },
+  "xgb_top_features": [
+    [
+      "s4_mean10",
+      0.2167
+    ],
+    [
+      "s4_mean5",
+      0.1816
+    ],
+    [
+      "s11_mean5",
+      0.0837
+    ],
+    [
+      "s3_mean20",
+      0.0821
+    ],
+    [
+      "s3_mean10",
+      0.0694
+    ],
+    [
+      "s11_mean10",
+      0.0579
+    ],
+    [
+      "s2_mean10",
+      0.0435
+    ],
+    [
+      "s15_mean10",
+      0.0254
+    ],
+    [
+      "s15_mean5",
+      0.0235
+    ],
+    [
+      "s9_mean5",
+      0.0159
+    ],
+    [
+      "cycle",
+      0.0143
+    ],
+    [
+      "s9_mean10",
+      0.0141
+    ],
+    [
+      "s2_mean5",
+      0.012
+    ],
+    [
+      "s15_mean20",
+      0.009
+    ],
+    [
+      "s21_mean10",
+      0.0087
+    ]
+  ],
+  "lstm_history": [
+    {
+      "epoch": 1,
+      "train_rmse": 88.907,
+      "val_rmse": 87.772
+    },
+    {
+      "epoch": 2,
+      "train_rmse": 83.057,
+      "val_rmse": 80.664
+    },
+    {
+      "epoch": 3,
+      "train_rmse": 74.841,
+      "val_rmse": 71.21
+    },
+    {
+      "epoch": 4,
+      "train_rmse": 64.726,
+      "val_rmse": 60.088
+    },
+    {
+      "epoch": 5,
+      "train_rmse": 54.198,
+      "val_rmse": 48.931
+    },
+    {
+      "epoch": 6,
+      "train_rmse": 45.733,
+      "val_rmse": 42.14
+    },
+    {
+      "epoch": 7,
+      "train_rmse": 43.804,
+      "val_rmse": 42.017
+    },
+    {
+      "epoch": 8,
+      "train_rmse": 43.812,
+      "val_rmse": 39.845
+    },
+    {
+      "epoch": 9,
+      "train_rmse": 32.145,
+      "val_rmse": 23.986
+    },
+    {
+      "epoch": 10,
+      "train_rmse": 24.379,
+      "val_rmse": 18.037
+    },
+    {
+      "epoch": 11,
+      "train_rmse": 22.278,
+      "val_rmse": 18.12
+    },
+    {
+      "epoch": 12,
+      "train_rmse": 21.261,
+      "val_rmse": 16.095
+    },
+    {
+      "epoch": 13,
+      "train_rmse": 20.788,
+      "val_rmse": 15.443
+    },
+    {
+      "epoch": 14,
+      "train_rmse": 20.49,
+      "val_rmse": 15.532
+    },
+    {
+      "epoch": 15,
+      "train_rmse": 19.912,
+      "val_rmse": 14.576
+    },
+    {
+      "epoch": 16,
+      "train_rmse": 19.911,
+      "val_rmse": 14.852
+    },
+    {
+      "epoch": 17,
+      "train_rmse": 19.268,
+      "val_rmse": 15.239
+    },
+    {
+      "epoch": 18,
+      "train_rmse": 19.359,
+      "val_rmse": 15.108
+    },
+    {
+      "epoch": 19,
+      "train_rmse": 19.008,
+      "val_rmse": 14.682
+    },
+    {
+      "epoch": 20,
+      "train_rmse": 18.663,
+      "val_rmse": 14.096
+    },
+    {
+      "epoch": 21,
+      "train_rmse": 18.708,
+      "val_rmse": 14.077
+    },
+    {
+      "epoch": 22,
+      "train_rmse": 18.659,
+      "val_rmse": 14.596
+    },
+    {
+      "epoch": 23,
+      "train_rmse": 18.45,
+      "val_rmse": 14.872
+    },
+    {
+      "epoch": 24,
+      "train_rmse": 18.431,
+      "val_rmse": 14.931
+    },
+    {
+      "epoch": 25,
+      "train_rmse": 18.314,
+      "val_rmse": 13.519
+    },
+    {
+      "epoch": 26,
+      "train_rmse": 18.344,
+      "val_rmse": 13.72
+    },
+    {
+      "epoch": 27,
+      "train_rmse": 18.308,
+      "val_rmse": 15.285
+    },
+    {
+      "epoch": 28,
+      "train_rmse": 18.369,
+      "val_rmse": 13.977
+    },
+    {
+      "epoch": 29,
+      "train_rmse": 18.098,
+      "val_rmse": 14.34
+    },
+    {
+      "epoch": 30,
+      "train_rmse": 18.38,
+      "val_rmse": 16.044
+    },
+    {
+      "epoch": 31,
+      "train_rmse": 17.958,
+      "val_rmse": 13.563
+    },
+    {
+      "epoch": 32,
+      "train_rmse": 17.956,
+      "val_rmse": 13.634
+    },
+    {
+      "epoch": 33,
+      "train_rmse": 17.762,
+      "val_rmse": 14.354
+    },
+    {
+      "epoch": 34,
+      "train_rmse": 17.964,
+      "val_rmse": 14.421
+    },
+    {
+      "epoch": 35,
+      "train_rmse": 17.799,
+      "val_rmse": 14.409
+    }
+  ],
+  "train_seconds": 79.0
+}
