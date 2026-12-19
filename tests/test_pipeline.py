@@ -30,6 +30,24 @@ def test_windows_shape():
     assert X.shape[1:] == (C.WINDOW, len(C.FEATURE_SENSORS)) and len(X) == len(y)
 
 
+def test_transformer_shapes_and_attention():
+    import torch
+    from pdm.transformer_model import RULTransformer
+    m = RULTransformer(len(C.FEATURE_SENSORS), window=C.WINDOW, **C.TRANSFORMER).eval()
+    x = torch.randn(4, C.WINDOW, len(C.FEATURE_SENSORS))
+    assert m(x).shape == (4,)
+    w = m.cycle_attention(x)
+    assert w.shape == (4, C.WINDOW) and torch.allclose(w.sum(1), torch.ones(4), atol=1e-5)
+
+
+def test_saved_transformer_beats_baseline_and_improves_ensemble():
+    import json
+    m = json.loads((C.REPORTS_DIR / "metrics.json").read_text())
+    assert m["transformer"]["rmse"] < m["xgboost"]["rmse"]
+    assert m["ensemble"]["rmse"] <= m["ensemble_lstm_xgb"]["rmse"]
+    assert m["ensemble_members"] == ["lstm", "transformer", "xgboost"]
+
+
 def test_metrics():
     assert rmse([10, 20], [10, 20]) == 0
     assert nasa_score([10], [20]) > nasa_score([20], [10])  # late is penalised more
@@ -43,7 +61,11 @@ def test_api_and_agent():
     fleet = c.get("/fleet").json()
     assert len(fleet) == 100
     worst = fleet[0]["engine_id"]
-    assert c.get(f"/engines/{worst}").json()["status"] == "CRITICAL"
+    eng = c.get(f"/engines/{worst}").json()
+    assert eng["status"] == "CRITICAL"
+    assert abs(eng["rul"] - (eng["rul_lstm"] + eng["rul_transformer"] + eng["rul_xgb"]) / 3) < 0.2
+    assert len(eng["transformer_focus"]) == 3
+    assert c.get("/metrics").json()["transformer"]["rmse"] < 20
     assert c.get("/engines/999").status_code == 404
     readings = c.get(f"/engines/{worst}/history").json()["sensors"]
     rows = [{s: readings[s][i] for s in C.FEATURE_SENSORS} for i in range(len(readings["cycle"]))]

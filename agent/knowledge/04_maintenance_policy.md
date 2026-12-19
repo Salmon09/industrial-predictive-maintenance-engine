@@ -15,4 +15,4 @@ Every work order must state the engine ID, priority, the action to take, and the
 - Re-run the prediction after any maintenance action to confirm that the health has recovered.
 
 ## About the predictions
-RUL is predicted by an ensemble of an LSTM and an XGBoost model trained on run-to-failure data. The test RMSE is about 13 cycles, so treat predictions as a range of roughly plus or minus 13 cycles and plan conservatively.
+RUL is predicted by an ensemble of an LSTM, a Transformer encoder and an XGBoost model trained on run-to-failure data. The test RMSE is about 13 cycles, so treat predictions as a range of roughly plus or minus 13 cycles and plan conservatively.

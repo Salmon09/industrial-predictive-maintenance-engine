@@ -18,6 +18,7 @@ import torch
 from . import config as C
 from . import data as D
 from .lstm_model import RULLSTM
+from .transformer_model import RULTransformer
 
 
 def status_for(rul: float, anomaly: float) -> str:
@@ -38,6 +39,9 @@ class PdMService:
         self.lstm = RULLSTM(len(C.FEATURE_SENSORS))
         self.lstm.load_state_dict(torch.load(C.MODELS_DIR / "lstm.pt", map_location="cpu"))
         self.lstm.eval()
+        self.tfm = RULTransformer(len(C.FEATURE_SENSORS), window=C.WINDOW, **C.TRANSFORMER)
+        self.tfm.load_state_dict(torch.load(C.MODELS_DIR / "transformer.pt", map_location="cpu"))
+        self.tfm.eval()
 
         train = D.scale(D.add_train_rul(D.load_split("train")), self.scaler)
         healthy = train[train["RUL"] >= C.RUL_CAP][C.FEATURE_SENSORS]
@@ -51,12 +55,20 @@ class PdMService:
     def _score(self, scaled: pd.DataFrame) -> dict:
         """Score one engine's (scaled) history. Returns RUL + anomaly + drivers."""
         win = D.pad_front(scaled[C.FEATURE_SENSORS].to_numpy(np.float32), C.WINDOW)[-C.WINDOW:]
+        x = torch.from_numpy(win[None])
         with torch.no_grad():
-            rul_lstm = float(self.lstm(torch.from_numpy(win[None]))[0])
+            rul_lstm = float(self.lstm(x)[0])
+            rul_tfm = float(self.tfm(x)[0])
+        attn = self.tfm.cycle_attention(x)[0].numpy()
         feats = D.rolling_features(scaled.assign(unit=scaled["unit"].iloc[0]))
         rul_xgb = float(self.xgb.predict(feats[self.xgb_cols].tail(1))[0])
-        rul_lstm, rul_xgb = (float(np.clip(v, 0, C.RUL_CAP)) for v in (rul_lstm, rul_xgb))
-        rul = 0.5 * rul_lstm + 0.5 * rul_xgb
+        rul_lstm, rul_tfm, rul_xgb = (float(np.clip(v, 0, C.RUL_CAP)) for v in (rul_lstm, rul_tfm, rul_xgb))
+        rul = (rul_lstm + rul_tfm + rul_xgb) / 3
+        # cycles the Transformer weighted most, as "n cycles ago" (0 = latest)
+        n = min(len(scaled), C.WINDOW)
+        recent_attn = attn[-n:]
+        focus = [{"cycles_ago": int(n - 1 - i), "weight": round(float(recent_attn[i]), 3)}
+                 for i in np.argsort(-recent_attn)[:3]]
 
         recent = scaled[C.FEATURE_SENSORS].tail(10)
         raw = float(np.mean(-self.iso.score_samples(recent)))
@@ -67,7 +79,9 @@ class PdMService:
         drivers = [{"sensor": s, "name": C.SENSOR_NAMES[s], "z_score": round(float(z[s]), 2)}
                    for s in z.abs().sort_values(ascending=False).index[:3]]
         return {
-            "rul": round(rul, 1), "rul_lstm": round(rul_lstm, 1), "rul_xgb": round(rul_xgb, 1),
+            "rul": round(rul, 1), "rul_lstm": round(rul_lstm, 1),
+            "rul_transformer": round(rul_tfm, 1), "rul_xgb": round(rul_xgb, 1),
+            "transformer_focus": focus,
             "anomaly_index": round(anomaly, 3),
             "status": status_for(rul, anomaly),
             "top_drifting_sensors": drivers,

@@ -102,9 +102,13 @@ elif page == "Engine drill-down":
     h = s.engine_history(int(eid))
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Status", f"{ICON[e['status']]} {e['status']}")
-    c2.metric("Predicted RUL", f"{e['rul']:.0f} cycles", help="Ensemble of LSTM + XGBoost, ±13 cycles RMSE")
+    c2.metric("Predicted RUL", f"{e['rul']:.0f} cycles", help="Ensemble of LSTM + Transformer + XGBoost, about ±13 cycles RMSE")
     c3.metric("Anomaly index", f"{e['anomaly_index']:.2f}")
     c4.metric("Cycles run", e["cycles_run"])
+    st.caption(f"Models: LSTM {e['rul_lstm']:.0f} · Transformer {e['rul_transformer']:.0f} · "
+               f"XGBoost {e['rul_xgb']:.0f} cycles. Transformer attention focused on "
+               + ", ".join("latest cycle" if f["cycles_ago"] == 0 else f"{f['cycles_ago']} cycles ago"
+                           for f in e["transformer_focus"]) + ".")
 
     tr = pd.DataFrame(h["rul_trajectory"])
     fig = go.Figure()
@@ -194,8 +198,9 @@ else:
     st.title("Model performance")
     m = json.loads((C.REPORTS_DIR / "metrics.json").read_text())
     st.caption(f"NASA C-MAPSS {m['dataset']} test set, {m['test_engines']} engines, RUL capped at {m['rul_cap']}.")
-    perf = pd.DataFrame({k: m[k] for k in ("xgboost", "lstm", "ensemble")}).T
-    perf.index = ["XGBoost (rolling features)", "LSTM (30-cycle windows)", "Ensemble (50/50)"]
+    perf = pd.DataFrame({k: m[k] for k in ("xgboost", "lstm", "transformer", "ensemble")}).T
+    perf.index = ["XGBoost (rolling features)", "LSTM (30-cycle windows)",
+                  "Transformer encoder (self-attention)", "Ensemble (LSTM + Transformer + XGBoost)"]
     st.dataframe(perf.rename(columns={"rmse": "RMSE ↓", "mae": "MAE ↓", "nasa_score": "NASA score ↓"}),
                  use_container_width=True)
 
@@ -213,13 +218,15 @@ else:
         f.update_yaxes(title="Predicted RUL (ensemble)")
         st.plotly_chart(style(f, 380, title="Predicted vs true RUL"), use_container_width=True)
     with right:
-        hst = pd.DataFrame(m["lstm_history"])
         f = go.Figure()
-        f.add_trace(go.Scatter(x=hst["epoch"], y=hst["train_rmse"], name="Train", line=dict(width=2, color=BLUE)))
-        f.add_trace(go.Scatter(x=hst["epoch"], y=hst["val_rmse"], name="Validation", line=dict(width=2, color=ORANGE)))
+        for key, label, color in (("lstm_history", "LSTM", BLUE), ("transformer_history", "Transformer", ORANGE)):
+            if key in m:
+                hst = pd.DataFrame(m[key])
+                f.add_trace(go.Scatter(x=hst["epoch"], y=hst["val_rmse"], name=f"{label} (validation)",
+                                       line=dict(width=2, color=color)))
         f.update_xaxes(title="Epoch")
-        f.update_yaxes(title="RMSE (cycles)")
-        st.plotly_chart(style(f, 380, title="LSTM training curve", hovermode="x unified"),
+        f.update_yaxes(title="Validation RMSE (cycles)")
+        st.plotly_chart(style(f, 380, title="LSTM vs Transformer training", hovermode="x unified"),
                         use_container_width=True)
     imp = pd.DataFrame(m["xgb_top_features"], columns=["feature", "importance"]).iloc[::-1]
     f = go.Figure(go.Bar(x=imp["importance"], y=imp["feature"], orientation="h", marker_color=BLUE,

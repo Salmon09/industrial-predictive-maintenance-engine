@@ -20,7 +20,7 @@ from pdm.service import get_service  # noqa: E402
 
 app = FastAPI(title="Industrial Equipment Predictive Maintenance Engine",
               version="1.0.0",
-              description="RUL prediction (LSTM + XGBoost), anomaly detection and an AI maintenance agent.")
+              description="RUL prediction (LSTM + Transformer + XGBoost ensemble), anomaly detection and an AI maintenance agent.")
 
 
 class SensorReading(BaseModel):
@@ -52,7 +52,7 @@ def health():
 @app.get("/metrics")
 def model_metrics():
     m = json.loads((C.REPORTS_DIR / "metrics.json").read_text())
-    return {k: m[k] for k in ("dataset", "test_engines", "xgboost", "lstm", "ensemble")}
+    return {k: m[k] for k in ("dataset", "test_engines", "xgboost", "lstm", "transformer", "ensemble", "ensemble_members")}
 
 
 @app.get("/fleet")

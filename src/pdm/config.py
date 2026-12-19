@@ -38,7 +38,10 @@ SENSOR_NAMES = {
 }
 
 RUL_CAP = 125          # piecewise-linear RUL target (standard for C-MAPSS)
-WINDOW = 30            # sequence length for the LSTM
+WINDOW = 30            # sequence length for the LSTM and the Transformer
+
+# Transformer encoder (chosen by validation RMSE among d_model 32/64, 2-3 layers, dropout 0.1/0.2)
+TRANSFORMER = dict(d_model=32, heads=4, layers=3, ff=128, dropout=0.2)
 ROLL_WINDOWS = (5, 10, 20)
 
 # Health bands used by the dashboard, API and agent
